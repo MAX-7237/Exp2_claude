@@ -1,0 +1,90 @@
+# 难度晋级/降级配置
+# 用于控制机器人训练过程中的难度动态调整
+
+[global]
+# 全局配置
+enable_dynamic_difficulty = true # 是否启用动态难度调整
+log_level = "INFO"               # 日志级别
+
+[difficulty_thresholds]
+# 难度晋级/降级阈值配置
+
+# 晋级阈值配置
+promotion_threshold = 0.8  # 晋级阈值 (分数 > 80%)
+promotion_stability = 3    # 晋级稳定性要求 (连续达标次数)
+promotion_score_window = 5 # 晋级分数窗口大小
+
+# 降级阈值配置
+demotion_threshold = 0.3  # 降级阈值 (分数 < 30%)
+demotion_stability = 2    # 降级稳定性要求 (连续不达标次数)
+demotion_score_window = 3 # 降级分数窗口大小
+
+# 保持阈值配置
+maintain_threshold_low = 0.4  # 保持阈值下限
+maintain_threshold_high = 0.7 # 保持阈值上限
+
+[performance_analysis]
+# 性能分析配置
+
+# 性能趋势分析
+performance_window_size = 10  # 性能分析窗口大小
+trend_analysis_enabled = true # 是否启用趋势分析
+performance_smoothing = 0.7   # 性能平滑系数
+
+# 统计指标
+min_samples_for_analysis = 5 # 分析所需的最小样本数
+outlier_threshold = 2.0      # 异常值阈值 (标准差倍数)
+
+[difficulty_levels]
+# 难度等级定义
+
+# 难度等级映射
+level_easy = 0.0    # 简单难度
+level_medium = 0.33 # 中等难度
+level_hard = 0.66   # 困难难度
+level_expert = 1.0  # 专家难度
+
+# 难度等级名称映射
+level_names = ["简单", "中等", "困难", "专家"]
+
+[terrain_difficulty]
+# 地形难度配置
+
+# 地形类型难度系数
+terrain_flat = 0.1       # 平坦地形
+tterrain_slope = 0.3     # 斜坡地形
+tterrain_stairs = 0.5    # 楼梯地形
+tterrain_obstacles = 0.7 # 障碍物地形
+tterrain_rough = 0.9     # 崎岖地形
+
+# 地形参数范围
+slope_angle_min = 0.0      # 最小坡度角度 (度)
+slope_angle_max = 30.0     # 最大坡度角度 (度)
+obstacle_height_min = 0.0  # 最小障碍物高度 (米)
+obstacle_height_max = 0.15 # 最大障碍物高度 (米)
+roughness_min = 0.0        # 最小粗糙度
+roughness_max = 0.3        # 最大粗糙度
+
+[adjustment_parameters]
+# 难度调整参数
+
+# 调整步长
+promotion_step = 0.1  # 晋级步长
+demotion_step = 0.15  # 降级步长
+min_adjustment = 0.05 # 最小调整幅度
+max_adjustment = 0.25 # 最大调整幅度
+
+# 调整频率控制
+min_episodes_between_adjustments = 3 # 调整间最小episode数
+max_adjustments_per_window = 2       # 每个窗口最大调整次数
+
+[monitoring]
+# 监控配置
+
+# 统计指标收集
+collect_detailed_metrics = true # 是否收集详细指标
+metrics_sampling_rate = 1.0     # 指标采样率
+
+# 性能历史记录
+performance_history_size = 100 # 性能历史记录大小
+adjustment_history_size = 50   # 调整历史记录大小

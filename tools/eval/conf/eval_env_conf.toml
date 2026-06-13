@@ -1,0 +1,75 @@
+[env]
+num_envs = 1024
+max_step = 1000
+# terrain_walk
+task = "terrain_walk"
+# 当 save_mp4 = true 时，需调整 num_envs 小于 10，terrain_types 仅配置 1 列
+save_mp4 = true
+
+# Privileged observations for asymmetric actor-critic
+# 特权观测开关（非对称 Actor-Critic）：
+# - 0 或未配置：关闭特权观测，critic 使用普通观测维度（48）
+# - 259：启用特权观测，critic 使用特权观测维度（259）
+# 注意：评估时使用与训练时相同的 num_privileged_obs 可避免模型加载时的维度不匹配问题
+num_privileged_obs = 259
+
+[terrain]
+# 评估时关闭 curriculum，使用随机难度
+curriculum = false
+mesh_type = "trimesh"
+# 说明：评估路径下 terrain_proportions 由 terrain_types 自动推导并改写，
+# 用户无需在此配置；base 层（tools/conf/base/eval_env_base.toml）已提供默认值以通过校验。
+# terrain_types 为字符串列表，顺序即列顺序；可自由搭配。
+# 可选值：ripples / slope / stairs_down / stairs_up / obstacles / plane
+#   只评楼梯：["stairs_down", "stairs_up"]
+#   仅评平地：["plane"]
+#   加权评楼梯：["stairs_down", "stairs_down", "stairs_up", "plane"]
+# num_cols 由 len(terrain_types) 自动推导，无需再配
+terrain_types = [
+    "ripples",
+    "slope",
+    "stairs_down",
+    "stairs_up",
+    "obstacles",
+    "plane",
+]
+# 评估难度等级列表（每个元素即一档绝对难度，数值越大越难；建议 0~9）
+# 列表长度即实际评估的难度档数：配几个就生成几个，无冗余
+# 与 terrain_types 做笛卡尔积分配到各 env
+# 例如 [0, 2, 4, 6, 8] 表示评估 5 档难度
+terrain_levels = [0, 2, 4, 6, 8]
+
+[init_state]
+pos = [0.0, 0.0, 0.35]
+
+[noise]
+# 评估时关闭观测噪声
+add_noise = false
+
+[commands]
+[commands.ranges]
+# 评估时使用固定目标速度
+lin_vel_x = [0.5, 0.5]
+
+# === 域随机化配置 ===
+# 使用接近真机部署的标准参数，学生可自行探索其他配置组合
+[domain_rand]
+randomize_friction = true
+# 真实地面摩擦系数典型范围
+friction_range = [0.5, 1.25]
+
+push_robots = true
+push_interval_s = 15
+# 模拟真实环境中的轻微外力干扰
+max_push_vel_xy = 1.0
+
+randomize_base_mass = true
+# 模拟负载变化
+added_mass_range = [-1.0, 1.0]
+
+randomize_gains = true
+stiffness_multiplier_range = [0.9, 1.1]
+damping_multiplier_range = [0.9, 1.1]
+
+add_observation_noise = true
+observation_noise_level = 1.0

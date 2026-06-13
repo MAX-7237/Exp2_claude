@@ -1,0 +1,264 @@
+[env]
+# Number of robots
+# 机器人数量
+num_envs = 4096
+# Observations (48 base observations)
+# 观测（48个基础观测）
+num_observations = 48
+# Privileged observations for asymmetric actor-critic (48+187+4+12+8)
+# 特权观测（非对称AC用）：48基础+187高度+4域随机+12接触力+8接触标志
+privileged_obs = true
+num_privileged_obs = 259
+# History length for trajectory encoding
+# 历史轨迹编码长度
+history_length = 5
+# Actions
+num_actions = 12
+# Episode length in seconds
+# Episode 时长（秒）
+episode_length_s = 20
+
+[custom_parameters]
+# Maximum training iterations
+# 最大训练迭代次数
+max_iterations = 50000
+
+# necessary
+[terrain]
+# Terrain mesh type: None/plane/heightfield/trimesh
+# 地形网格类型=无地形"None", 平坦地形plane, 高度场地形heightfield，三角网格trimesh
+mesh_type = 'trimesh'
+# Enable curriculum learning for terrain difficulty
+# 是否启用课程模式，启用的话地形难度会增加
+curriculum = true
+# Maximum initial terrain difficulty level
+# 初始地形的最大等级
+max_init_terrain_level = 0
+# Terrain type proportions [ripples, slope, stairs_down, stairs_up, obstacles]
+# 环境地形类型及比例，长度为 5，元素对应地形[波纹，斜坡，下楼梯，上楼梯，障碍物]
+# 未被覆盖的剩余部分（1 - sum）落入 plane（平地）
+terrain_proportions = [0.4, 0.3, 0.3, 0.0, 0.0]
+
+# Each terrain block X-length (m). Walk-through/completion threshold L_terrain = terrain_length.
+# 单个地形块 X 方向长度（米），任务完成判定阈值 L_terrain = terrain_length。
+# 支持默认范围 [4.0, 8.0]：
+#   - 8.0（默认）：单块较长，适合稳态速度跟踪训练
+#   - 4.0~6.0：单块较短，completed 指标更早可见，适合早期训练/快速迭代
+#   - < 4.0：trimesh 地形生成使用 platform_size=3.0，length<3.5 会冲突，警告
+#   - < 2.0：terrain.py 切片窗口 env_length/2 ± 1m 会倒置，报错（硬下限）
+terrain_length = 8
+terrain_width = 8
+num_rows = 10          # number of terrain rows (levels)
+num_cols = 20          # number of terrain cols (types)
+horizontal_scale = 0.1 # [m]
+vertical_scale = 0.005 # [m]
+border_size = 50       # [m]  change 25 to 50
+
+# [control]
+# action_scale = 0.25
+# control_type = 'P'
+# [control.stiffness]
+# joint = 20
+# [control.damping]
+# joint = 0.5
+
+[asset]
+self_collisions = 1
+
+[normalization]
+clip_actions = 6
+
+[domain_rand]
+# Master switch to enable simulated physical property randomization (boolean)
+# - True: Enables randomization of elasticity coefficients, joint positions,
+#         friction coefficients, base commands, link commands, applied forces,
+#         control gains, stiffness, damping, motor torques, action delays,
+#         observation delays, etc., based on configurations below.
+# - False: Disables all randomization; configurations will use disabled values.
+# 是否启用仿真物理性质的随机噪声总开关，布尔值，
+# true表示启用，启用则下列配置随机生成弹性系数、关节位置、摩擦系数、基座指令、连杆指令、推动力、控制增益、刚度、阻尼、电机出力、动作延迟、观测延迟等按照配置启用；
+# false表示禁用，则下列所有配置为禁用值
+enable_domain_rand = true
+randomize_restitution = true
+randomize_com_pos = true
+randomize_friction = true
+randomize_base_mass = true
+friction_range = [0.05, 2.75]
+restitution_range = [0.0, 1.0]
+added_mass_range = [0.0, 3.0]           #kg
+randomize_link_mass = true
+link_mass_range = [0.8, 1.2]
+com_pos_range = [-0.05, 0.05]
+push_robots = false                     # Modify
+push_interval_s = 15
+min_push_interval_s = 15
+max_push_vel_xy = 1.0
+randomize_gains = false
+stiffness_multiplier_range = [0.8, 1.2]
+damping_multiplier_range = [0.8, 1.2]
+randomize_motor_strength = true
+motor_strength_range = [0.8, 1.2]
+randomize_action_latency = true         # Modify
+randomize_obs_latency = false
+latency_range = [0.00, 0.02]
+
+# Randomized action execution interval (seconds)
+# - Default [0.02, 0.02]: Execute random action at EVERY simulation step
+# - Adjustable range: Set wider intervals (e.g., [0.1, 0.5]) for multi-step execution
+# - Implementation: Converts time to steps via `int(time_range / dt)`
+#   (dt=0.02 means 50Hz simulation frequency)
+# 随机动作执行间隔时间，默认值为0.02~0.02即每一步都会调用随机动作，可按需调整为多步调用随机动作，秒为单位
+resample_commands_range = [0.02, 0.02]
+
+# necessary
+[commands]
+# Enable command curriculum learning
+# 是否启用课程模式，启用的话命令的难度会增加
+curriculum = false
+# Number of command inputs (lin_vel_x, lin_vel_y, ang_vel_yaw, heading)
+# 智能体能接收的命令数量 4个命令=x 轴方向的线速度（前进/后退）, y 轴方向的线速度（左右移动）, 绕 z 轴的角速度（偏航角速度）, 目标朝向
+num_commands = 4
+# Command resampling interval (seconds)
+# 命令重采样时间
+resampling_time = 10
+# Enable heading-based angular velocity commands
+# 是否启用朝向命令。如果为 true，智能体会根据目标朝向计算角速度命令
+heading_command = true
+# max_lin_vel_x_curriculum: Maximum linear velocity in the x-direction for the curriculum learning phase.
+# 最大线速度 x 方向：在课程学习阶段的最大 x 方向线速度。
+max_lin_vel_x_curriculum = 1
+# max_lin_vel_y_curriculum: Maximum linear velocity in the y-direction for the curriculum learning phase.
+# 最大线速度 y 方向：在课程学习阶段的最大 y 方向线速度。
+max_lin_vel_y_curriculum = 0.2
+# max_ang_vel_yaw_curriculum: Maximum angular velocity around the yaw axis for the curriculum learning phase.
+# 最大角速度偏航轴：在课程学习阶段的最大偏航轴角速度。
+max_ang_vel_yaw_curriculum = 0.5
+
+max_flat_lin_vel_x_curriculum = 1.0
+max_flat_lin_vel_y_curriculum = 1.0
+max_flat_ang_vel_yaw_curriculum = 3.0
+
+[commands.ranges]
+# Linear velocity X range (m/s)
+# x 轴方向的线速度范围，单位为米/秒（m/s）。最小值为 -1.0（向后移动），最大值为 1.0（向前移动）。
+lin_vel_x = [-0.4, 0.4]
+# Linear velocity Y range (m/s)
+# y 轴方向的线速度范围，单位为米/秒（m/s）。最小值为 -1.0（向左移动），最大值为 1.0（向右移动）。
+lin_vel_y = [-0.2, 0.2]
+# Angular velocity yaw range (rad/s)
+# 绕 z 轴的角速度范围，单位为弧度/秒（rad/s）。最小值为 -1（逆时针旋转），最大值为 1（顺时针旋转）。
+ang_vel_yaw = [-0.2, 0.2]
+# Target heading range (rad)
+# 目标朝向的范围，单位为弧度（rad）。最小值为 -π，最大值为 π，表示智能体的目标朝向可以在任意方向。
+heading = [-0.785, 0.785]
+
+flat_lin_vel_x = [-0.4, 0.4]   # min max [m/s]
+flat_lin_vel_y = [-0.2, 0.2]   # min max [m/s]
+flat_ang_vel_yaw = [-0.2, 0.2] # min max [rad/s]
+flat_heading = [-0.785, 0.785]
+
+[rewards]
+# Foot stumble penalty
+# 足端打滑惩罚
+tracking_sigma = 0.15
+soft_dof_pos_limit = 0.9
+soft_dof_vel_limit = 1.0
+soft_torque_limit = 1.0
+base_height_target = 0.25
+foot_height_target = 0.15
+max_contact_force = 100
+only_positive_rewards = true
+reward_curriculum = false
+reward_curriculum_term = []
+reward_curriculum_schedule = [
+    0,
+    1000,
+    1,
+    0,
+] #from iter 0 to iter 1000, decrease from 1 to 0
+
+[rewards.scales]
+# Reward function parameters (users can customize)
+# necessary且用户有自己定义reward函数的能力
+termination = -0.0
+# Linear velocity tracking reward
+# 线速度跟踪奖励
+tracking_lin_vel = 0.0
+# Angular velocity tracking reward
+# 角速度跟踪奖励
+tracking_ang_vel = 0.0
+# Stand still penalty
+# 静止惩罚
+stand_still = -0.0
+# Foot air time reward
+# 足端腾空时间奖励
+feet_air_time = 0.0
+# Collision penalty
+# 碰撞惩罚
+collision = -0.0
+# Action rate penalty
+# 动作频率惩罚
+action_rate = -0.0
+# Joint acceleration penalty
+# 关节加速度惩罚
+dof_acc = -0.0
+# Joint velocity penalty
+# 关节速度惩罚
+dof_vel = -0.0
+# Torque penalty
+# 关节扭矩惩罚
+torques = -0.0
+# Base height penalty
+# 底座高度惩罚
+base_height = -0.0
+# Orientation penalty
+# 姿态惩罚
+orientation = -0.0
+# XY angular velocity penalty
+# XY轴角速度惩罚
+ang_vel_xy = -0.0
+# Z-axis linear velocity penalty
+# Z轴线速度惩罚
+lin_vel_z = -0.0
+
+# optional
+[noise]
+add_noise = true
+noise_level = 1.0
+dof_pos = 0.03
+dof_vel = 1.5
+# only for critic
+# 仅用于评论家网络
+lin_vel = 0
+ang_vel = 0.3
+gravity = 0.05
+# only for critic
+# 仅用于评论家网络
+height_measurements = 0
+
+[record_viewer]
+# Scene Camera Configuration
+# 场景相机配置
+ref_env = 0
+pos = [1.5, 10.0, 1.5]
+lookat = [0, 0, 0]
+
+
+[sim]
+dt = 0.005
+gravity = [0.0, 0.0, -9.81]
+substeps = 1
+up_axis = 1
+
+[sim.physx]
+bounce_threshold_velocity = 0.5
+contact_collection = 2
+contact_offset = 0.01
+default_buffer_size_multiplier = 5
+max_depenetration_velocity = 1.0
+max_gpu_contact_pairs = 8388608
+num_position_iterations = 4
+num_threads = 10
+num_velocity_iterations = 0
+rest_offset = 0.0
+solver_type = 1

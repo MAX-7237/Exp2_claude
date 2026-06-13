@@ -1,0 +1,68 @@
+# agent_ppo/conf/train_env_conf.toml — Claude 改造版
+#
+# 该配置文件被环境侧 read_usr_conf("agent_ppo/conf/train_env_conf.toml") 读取，
+# 然后通过 tools.train_env_conf_validate.update_config 合并进 env_cfg。
+#
+# 关键字段：
+#   env.task         : "terrain_walk" — 选择教学环境类型
+#   env.num_envs     : 4096 — Isaac Gym 并行 envs
+#   env.save_mp4     : false — 训练不录像
+#   env.algo         : 留空，由 base_env._reset 时由 CONFIG.algo 自动注入（"ppo" / "diy"）
+#   terrain.is_eval  : false — 训练；评估走另一份 conf
+#   terrain.curriculum: true — 打开地形课程
+#   terrain.terrain_levels: 0..9 — 物理行号到绝对难度的映射；与 num_rows 一致
+#   commands.curriculum: true — 打开速度命令课程
+#
+# 这份配置在训练阶段被合并到 GO2TerrainWalkCfg 上，evaluation 走 tools/eval/conf/。
+
+[env]
+task = "terrain_walk"
+num_envs = 4096
+episode_length_s = 20.0
+save_mp4 = false
+enable_scoring = true
+enable_monitoring = false
+seed = 1
+
+[terrain]
+mesh_type = "trimesh"
+curriculum = true
+num_rows = 10
+num_cols = 20
+terrain_length = 8.0
+terrain_width = 8.0
+max_init_terrain_level = 3
+# 地形比例：slope / rough_slope / stairs_up / stairs_down / discrete
+terrain_proportions = [0.15, 0.20, 0.25, 0.25, 0.15]
+# 与 num_rows 对应的绝对难度等级（用于评估上报；训练时 num_rows 决定）
+terrain_levels = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+is_eval = false
+
+[commands]
+curriculum = true
+resampling_time = 10.0
+heading_command = true
+
+[commands.ranges]
+lin_vel_x = [-0.5, 1.0]
+lin_vel_y = [-0.5, 0.5]
+ang_vel_yaw = [-1.0, 1.0]
+heading = [-3.14, 3.14]
+
+[domain_rand]
+randomize_friction = true
+friction_range = [0.3, 1.6]
+randomize_restitution = true
+restitution_range = [0.0, 0.4]
+randomize_base_mass = true
+added_mass_range = [-1.5, 2.5]
+randomize_com_pos = true
+com_pos_range = [-0.05, 0.05]
+randomize_link_mass = true
+link_mass_range = [0.85, 1.15]
+randomize_gains = true
+stiffness_multiplier_range = [0.85, 1.15]
+damping_multiplier_range = [0.85, 1.15]
+push_robots = true
+push_interval_s = 8.0
+max_push_vel_xy = 1.0

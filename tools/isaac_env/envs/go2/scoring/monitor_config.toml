@@ -1,0 +1,63 @@
+# Monitor 上报配置文件
+# 用于配置监控数据上报的字段
+
+[general]
+# 是否包含元数据字段（task_type, window_minutes, timestamp）
+include_metadata = true
+# 是否包含等级分布统计
+include_grade_distribution = true
+
+[fields]
+# 通用启用字段（所有任务类型都上报）
+enabled = [
+    "episode_count",
+    "total_episodes",
+    "completed_task_count",
+    "failed_task_count",
+    "timeout_task_count",
+    "total_score_avg",
+    "total_score_std",
+    "total_score_min",
+    "total_score_max",
+    "survival_score_avg",
+    "survival_score_std",
+    "pose_score_avg",
+    "pose_score_std",
+    "time_score_avg",
+    "time_score_std",
+    "energy_score_avg",
+    "energy_score_std",
+    "survival_steps_avg",
+    "survival_steps_std",
+    "survival_steps_min",
+    "survival_steps_max",
+    "actual_roll_avg",
+    "actual_pitch_avg",
+    "actual_height_avg",
+    "target_height",
+    "posture_deviation_avg",
+    # 能耗统计
+    "mechanical_power_avg",
+    # 难度晋级/降级统计字段
+    "terrain_difficulty_level",
+    "terrain_difficulty_promotions",
+    "terrain_difficulty_demotions",
+    "current_difficulty_level",
+    "promotion_threshold",
+    "demotion_threshold",
+    "performance_history",
+]
+
+[fields.terrain_walk]
+# 复杂地形行走任务额外启用的字段
+enabled = []
+
+[minute_report]
+# 每分钟上报配置
+enabled = true
+# 上报间隔（秒），默认60秒=1分钟
+interval_seconds = 60
+# 是否只上报已结束的episode数据
+only_finished_episodes = true
+# 数据聚合方式：avg(平均值), sum(求和), count(计数)
+aggregation_method = "avg"
